@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TabSplit · split shared expenses</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top"><a href="#/" class="logo">🧾 Tab<span>Split</span></a><div class="sp"></div><span class="live hidden" id="live">● live</span></header>
+
+  <!-- HOME -->
+  <main id="v-home" class="view">
+    <section class="hero">
+      <div>
+        <h1>Split the bill.<br /><em>Not the friendship.</em></h1>
+        <p class="lead">Track shared costs for a trip, a flat or a team. Splits come out exact to the cent, you can mix currencies, and TabSplit works out the fewest transfers that settle everyone. Send the link and everyone sees changes live. No accounts needed.</p>
+        <div class="feat"><span>⚖ Equal · exact · % · shares</span><span>💱 Multi-currency</span><span>🔀 Fewest transfers</span><span>⚡ Live sync</span></div>
+      </div>
+      <form class="card create" id="create">
+        <h2>New group</h2>
+        <div class="row"><input id="c-emoji" value="✈️" maxlength="4" class="emoji" /><input id="c-name" placeholder="e.g. Samarkand trip" maxlength="60" required /></div>
+        <label>Base currency <select id="c-cur"></select></label>
+        <label>People</label>
+        <div id="c-people"></div>
+        <button type="button" class="link" id="c-add">+ add person</button>
+        <button class="btn primary wide">Create group →</button>
+        <button type="button" class="btn ghost wide" id="demo">Try a demo group</button>
+      </form>
+    </section>
+    <section id="mine-wrap" class="hidden"><h2>Your groups</h2><div class="groups" id="mine"></div></section>
+  </main>
+
+  <!-- GROUP -->
+  <main id="v-group" class="view hidden">
+    <div class="ghead">
+      <div class="gtitle"><span class="gemoji" id="g-emoji"></span><div><h1 id="g-name"></h1><small id="g-meta"></small></div></div>
+      <div class="gactions"><button class="btn" id="share">🔗 Share</button><a class="btn" id="csv">⬇ CSV</a><button class="btn primary" id="add-exp">+ Expense</button></div>
+    </div>
+    <div class="ro hidden" id="ro">👀 You are viewing a read-only link. Ask the owner for the edit link to make changes.</div>
+    <div class="kpis" id="kpis"></div>
+    <nav class="tabs" id="tabs"><button data-t="expenses" class="on">Expenses</button><button data-t="balances">Balances &amp; settle up</button><button data-t="stats">Insights</button><button data-t="activity">Activity</button><button data-t="settings">Settings</button></nav>
+
+    <section class="tab" id="t-expenses">
+      <div class="filters"><input id="q" placeholder="Search expenses…" /><select id="f-cat"><option value="">All categories</option></select><select id="f-who"><option value="">Anyone paid</option></select></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="tab hidden" id="t-balances">
+      <div class="grid2">
+        <div class="card"><h3>Balances</h3><canvas id="bal-chart"></canvas><p class="muted small">Green means the group owes this person. Red means they owe the group.</p></div>
+        <div class="card"><h3>Settle up <span class="pill" id="saved"></span></h3><div id="plan"></div><canvas id="flow" class="flow"></canvas></div>
+      </div>
+      <div class="card"><h3>Payments recorded</h3><div id="payments"></div><button class="btn" id="add-pay">+ Record a payment</button></div>
+    </section>
+
+    <section class="tab hidden" id="t-stats">
+      <div class="grid2">
+        <div class="card"><h3>By category</h3><canvas id="cat-chart"></canvas><div id="cat-legend" class="legend"></div></div>
+        <div class="card"><h3>Paid vs. consumed</h3><canvas id="who-chart"></canvas><p class="muted small">“Paid” is what a person spent. “Share” is what they used.</p></div>
+      </div>
+      <div class="card"><h3>Spending over time</h3><canvas id="time-chart"></canvas></div>
+    </section>
+
+    <section class="tab hidden" id="t-activity"><div class="card"><div id="activity"></div></div></section>
+
+    <section class="tab hidden" id="t-settings">
+      <div class="grid2">
+        <div class="card"><h3>Group</h3><div class="row"><input id="s-emoji" class="emoji" maxlength="4" /><input id="s-name" maxlength="60" /></div><button class="btn" id="s-save">Save</button></div>
+        <div class="card"><h3>People</h3><div id="s-people"></div><div class="row"><input id="s-new" placeholder="Name" maxlength="30" /><button class="btn" id="s-add">Add</button></div></div>
+      </div>
+      <div class="card"><h3>Exchange rates</h3><p class="muted small">Enter how much one unit of a currency is worth in the group's base currency. Expenses in other currencies are converted with these rates.</p><div id="s-rates" class="rates"></div><button class="btn" id="s-rates-save">Save rates</button></div>
+    </section>
+  </main>
+
+  <!-- EXPENSE MODAL -->
+  <div class="modal hidden" id="m-exp"><form class="card sheet" id="exp-form">
+    <h2 id="exp-title">Add expense</h2>
+    <input id="e-title" placeholder="What was it for?" maxlength="80" required />
+    <div class="row"><input id="e-amount" placeholder="0.00" inputmode="decimal" required class="amount" /><select id="e-cur"></select></div>
+    <div class="row"><label>Paid by <select id="e-paid"></select></label><label>Date <input type="date" id="e-date" /></label></div>
+    <div class="cats" id="e-cats"></div>
+    <div class="modes" id="e-modes"><button type="button" data-m="equal" class="on">Equal</button><button type="button" data-m="exact">Exact</button><button type="button" data-m="percent">%</button><button type="button" data-m="shares">Shares</button></div>
+    <div id="e-split"></div>
+    <div class="split-sum" id="e-sum"></div>
+    <input id="e-note" placeholder="Note (optional)" maxlength="300" />
+    <p class="err" id="e-err"></p>
+    <div class="row end"><button type="button" class="btn danger hidden" id="e-del">Delete</button><div class="sp"></div><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Save</button></div>
+  </form></div>
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal hidden" id="m-pay"><form class="card sheet" id="pay-form">
+    <h2>Record a payment</h2>
+    <div class="row"><label>From <select id="p-from"></select></label><label>To <select id="p-to"></select></label></div>
+    <div class="row"><input id="p-amount" placeholder="0.00" inputmode="decimal" class="amount" required /><select id="p-cur"></select></div>
+    <p class="err" id="p-err"></p>
+    <div class="row end"><div class="sp"></div><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Save payment</button></div>
+  </form></div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/ledger.js"></script>
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

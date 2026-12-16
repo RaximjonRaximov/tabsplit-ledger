@@ -1,0 +1,12 @@
+{
+  "name": "tabsplit-ledger",
+  "version": "1.0.0",
+  "description": "Shared expense splitter for trips, flats and teams: exact cent-perfect splits, multi-currency, minimal settle-up plan, live sync and CSV export (vanilla JS + Canvas, Node.js/Express)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "test": "node --test test/*.test.js" },
+  "keywords": ["expenses", "split", "splitwise", "debts", "budget", "express", "sse"],
+  "author": "Raximjon Raximov",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^4.19.2" }
+}
